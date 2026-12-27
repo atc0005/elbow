@@ -230,9 +230,9 @@ Aside from the built-in `-h`, short flag names are currently not supported.
 | Long             | Required | Default        | Repeat | Possible                                                                                                | Description                                                                                                                                                    |
 | ---------------- | -------- | -------------- | ------ | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `keep`           | No       | `0`            | No     | `0+`                                                                                                    | Keep specified number of matching files.                                                                                                                       |
-| `paths`          | Yes      | N/A            | No     | *one or more valid directory paths*                                                                     | List of comma or space-separated paths to process.                                                                                                             |
+| `paths`          | Yes      | *none*         | No     | *one or more valid directory paths*                                                                     | One or more directories to process. Pass each path as a separate argument.                                                                                     |
 | `pattern`        | No       | *empty string* | No     | *valid file name characters*                                                                            | Substring pattern to compare filenames against. Wildcards are not supported.                                                                                   |
-| `extensions`     | No       | *empty list*   | No     | *valid file extensions*                                                                                 | Limit search to specified file extension. Specify as space separated list to match multiple required extensions. Comparisons are performed case-insensitively. |
+| `extensions`     | No       | *none*         | No     | *valid file extensions*                                                                                 | Match any of the space-separated extensions, ignoring case. By default, no extension filter is applied.                                                        |
 | `recurse`        | No       | `false`        | No     | `true`, `false`                                                                                         | Perform recursive search into subdirectories.                                                                                                                  |
 | `keep-old`       | No       | `false`        | No     | `true`, `false`                                                                                         | Keep oldest files instead of newer.                                                                                                                            |
 | `age`            | No       | `0`            | No     | `0+`                                                                                                    | Limit search to files that are the specified number of days old or older.                                                                                      |
@@ -255,7 +255,7 @@ Arguments](#command-line-arguments) table for more information.
 | Flag Name        | Environment Variable Name | Notes                        | Example                                                                             |
 | ---------------- | ------------------------- | ---------------------------- | ----------------------------------------------------------------------------------- |
 | `keep`           | `ELBOW_KEEP`              |                              | `ELBOW_KEEP=1`                                                                      |
-| `paths`          | `ELBOW_PATHS`             |                              | `ELBOW_PATHS="/tmp/elbow/path1"`, `ELBOW_PATHS="/tmp/elbow/path1,/tmp/elbow/path2"` |
+| `paths`          | `ELBOW_PATHS`             | *Comma-separated, no spaces* | `ELBOW_PATHS="/tmp/elbow/path1"`, `ELBOW_PATHS="/tmp/elbow/path1,/tmp/elbow/path2"` |
 | `pattern`        | `ELBOW_FILE_PATTERN`      |                              | `ELBOW_FILE_PATTERN="reach-masterdev-"`                                             |
 | `extensions`     | `ELBOW_EXTENSIONS`        | *Comma-separated, no spaces* | `ELBOW_EXTENSIONS=".war,.tmp"`                                                      |
 | `recurse`        | `ELBOW_RECURSE`           |                              | `ELBOW_RECURSE="true"`                                                              |
@@ -281,13 +281,13 @@ settings.
 | Flag Name        | Config file Setting Name | Section Name   | Notes                                                                    |
 | ---------------- | ------------------------ | -------------- | ------------------------------------------------------------------------ |
 | `pattern`        | `pattern`                | `filehandling` |                                                                          |
-| `extensions`     | `file_extensions`        | `filehandling` |                                                                          |
+| `extensions`     | `file_extensions`        | `filehandling` | [TOML array](config.example.toml), e.g. `[".war", ".tmp"]`               |
 | `age`            | `file_age`               | `filehandling` |                                                                          |
 | `keep`           | `files_to_keep`          | `filehandling` |                                                                          |
 | `keep-old`       | `keep_oldest`            | `filehandling` |                                                                          |
 | `remove`         | `remove`                 | `filehandling` |                                                                          |
 | `ignore-errors`  | `ignore_errors`          | `filehandling` |                                                                          |
-| `paths`          | `paths`                  | `search`       | [Multi-line array](https://github.com/toml-lang/toml#user-content-array) |
+| `paths`          | `paths`                  | `search`       | [TOML array](config.example.toml), e.g. `["/tmp/one", "/tmp/two"]`       |
 | `recurse`        | `recursive_search`       | `search`       |                                                                          |
 | `log-level`      | `log_level`              | `logging`      |                                                                          |
 | `log-format`     | `log_format`             | `logging`      |                                                                          |
@@ -419,7 +419,7 @@ Usage: elbow [--pattern PATTERN] [--extensions EXTENSIONS] [--age AGE] [--keep K
 Options:
   --pattern PATTERN      Substring pattern to compare filenames against. Wildcards are not supported.
   --extensions EXTENSIONS
-                         Limit search to specified file extensions. Specify as space separated list to match multiple required extensions. Comparisons are performed case-insensitively.
+                         Match any of the space-separated extensions, ignoring case. By default, no extension filter is applied.
   --age AGE              Limit search to files that are the specified number of days old or older.
   --keep KEEP            Keep specified number of matching files per provided path. [default: -1]
   --keep-old             Keep oldest files instead of newer per provided path.
@@ -433,7 +433,7 @@ Options:
   --console-output CONSOLE-OUTPUT
                          Specify how log messages are logged to the console. [default: stdout]
   --use-syslog           Log messages to syslog in addition to other outputs. Not supported on Windows.
-  --paths PATHS          List of comma or space-separated paths to process.
+  --paths PATHS          One or more directories to process. Pass each path as a separate argument.
   --recurse              Perform recursive search into subdirectories per provided path.
   --config-file CONFIG-FILE
                          Full path to optional TOML-formatted configuration file. See config.example.toml for a starter template.
