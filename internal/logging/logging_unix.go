@@ -89,6 +89,10 @@ func EnableSyslogLogging(logger *logrus.Logger, logBuffer *LogBuffer, logLevel s
 
 		logger.AddHook(hook)
 
+		// The syslog hook reuses the formatter chosen for console output. If
+		// left enabled, color escape sequences end up in syslog messages.
+		DisableLoggerColors(logger)
+
 		logBuffer.Add(LogRecord{
 			Level:   logrus.DebugLevel,
 			Message: "Finished using AddHook() to enable syslog logging",
