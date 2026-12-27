@@ -19,6 +19,7 @@ package logging
 import (
 	// "io"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/sirupsen/logrus"
@@ -232,6 +233,56 @@ func TestSetLoggerConsoleOutputShouldSucceed(t *testing.T) {
 		}
 	}
 
+}
+
+func TestDisableLoggerColors(t *testing.T) {
+
+	const escapeChar = "\x1b"
+
+	// The syslog hook submits the value returned from this method.
+	formatEntry := func(t *testing.T, logger *logrus.Logger) string {
+		t.Helper()
+
+		entry := logger.WithField("use_syslog", true)
+		entry.Level = logrus.InfoLevel
+		entry.Message = "test message"
+
+		line, err := entry.String()
+		if err != nil {
+			t.Fatalf("Failed to format log entry: %s", err)
+		}
+
+		return line
+	}
+
+	t.Run("Text formatter", func(t *testing.T) {
+		logger := logrus.New()
+
+		// Emulate output to a terminal.
+		logger.SetFormatter(&logrus.TextFormatter{ForceColors: true})
+
+		if line := formatEntry(t, logger); !strings.Contains(line, escapeChar) {
+			t.Fatalf("Expected colorized output before disabling colors, got %q", line)
+		}
+
+		DisableLoggerColors(logger)
+
+		if line := formatEntry(t, logger); strings.Contains(line, escapeChar) {
+			t.Errorf("Expected output without color escape sequences, got %q", line)
+		}
+	})
+
+	t.Run("JSON formatter", func(t *testing.T) {
+		logger := logrus.New()
+		logger.SetFormatter(&logrus.JSONFormatter{})
+
+		before := logger.Formatter
+		DisableLoggerColors(logger)
+
+		if logger.Formatter != before {
+			t.Error("Expected JSON formatter to be left as is")
+		}
+	})
 }
 
 func TestEnableSyslogLogging(t *testing.T) {

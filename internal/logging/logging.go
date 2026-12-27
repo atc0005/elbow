@@ -117,6 +117,18 @@ func SetLoggerFormatter(logger *logrus.Logger, format string) error {
 	return nil
 }
 
+// DisableLoggerColors turns off colorized output if the provided logger uses
+// the text formatter. Other formatters do not emit colorized output and are
+// left as is.
+//
+// The formatter is shared by all logger outputs (e.g., console, syslog), so
+// this affects each of them.
+func DisableLoggerColors(logger *logrus.Logger) {
+	if formatter, ok := logger.Formatter.(*logrus.TextFormatter); ok {
+		formatter.DisableColors = true
+	}
+}
+
 // SetLoggerConsoleOutput configures the chosen console output to one of
 // stdout or stderr.
 func SetLoggerConsoleOutput(logger *logrus.Logger, consoleOutput string) error {
