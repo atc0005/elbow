@@ -180,6 +180,22 @@ func HasMatchingFilenamePattern(filename string, config *config.Config) bool {
 	return false
 }
 
+// HasMatchingSize uses the same metadata collected during the directory
+// scan; it never follows links to inspect their targets. FileInfo.Size is
+// system-dependent for non-regular files, so exclude those only when a bound
+// is requested.
+func HasMatchingSize(file os.FileInfo, c *config.Config) bool {
+	if !c.HasFileSizeLimits() {
+		return true
+	}
+	if !file.Mode().IsRegular() {
+		return false
+	}
+	size := file.Size()
+	return (c.MinFileSize == nil || size >= *c.MinFileSize) &&
+		(c.MaxFileSize == nil || size <= *c.MaxFileSize)
+}
+
 // HasMatchingAge validates whether a file matches the desired age threshold
 func HasMatchingAge(file os.FileInfo, config *config.Config) bool {
 
@@ -292,6 +308,12 @@ func (fm FileMatches) FilesToPrune(c *config.Config) FileMatches {
 
 	switch {
 	case c.GetNumFilesToKeep() > len(fm):
+		// A narrower size filter must not make previously retained files
+		// eligible for removal when fewer matches remain than requested.
+		if c.HasFileSizeLimits() {
+			log.Debug("Fewer size-filtered matches than requested to keep; nothing to prune")
+			return nil
+		}
 		log.Debug("Specified number to keep is larger than total matches; will process all matches")
 		pruneStartRange = 0
 		pruneEndRange = len(fm)

@@ -86,6 +86,15 @@ func (c Config) Validate() error {
 		return fmt.Errorf("negative number for file age not supported")
 	}
 
+	switch {
+	case c.MinFileSize != nil && *c.MinFileSize < 0:
+		return fmt.Errorf("minimum file size must be non-negative")
+	case c.MaxFileSize != nil && *c.MaxFileSize < 0:
+		return fmt.Errorf("maximum file size must be non-negative")
+	case c.MinFileSize != nil && c.MaxFileSize != nil && *c.MinFileSize > *c.MaxFileSize:
+		return fmt.Errorf("minimum file size exceeds maximum file size")
+	}
+
 	if c.KeepOldest == nil {
 		return fmt.Errorf("field KeepOldest not configured")
 	}

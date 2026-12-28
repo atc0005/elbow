@@ -94,6 +94,11 @@ func (c *Config) GetFileAge() int {
 	return *c.FileAge
 }
 
+// HasFileSizeLimits reports whether the user supplied either byte bound.
+func (c *Config) HasFileSizeLimits() bool {
+	return c != nil && (c.MinFileSize != nil || c.MaxFileSize != nil)
+}
+
 // GetNumFilesToKeep returns the NumFilesToKeep field if it's non-nil, zero
 // value otherwise.
 func (c *Config) GetNumFilesToKeep() int {
