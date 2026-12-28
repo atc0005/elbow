@@ -78,13 +78,20 @@ func main() {
 
 	fileAgeThreshold := matches.NewFileAgeThreshold(appConfig.GetFileAge())
 
-	log.WithFields(logrus.Fields{
+	searchFields := logrus.Fields{
 		"paths":              appConfig.GetPaths(),
 		"file_pattern":       appConfig.GetFilePattern(),
 		"extensions":         appConfig.GetFileExtensions(),
 		"file_age":           appConfig.GetFileAge(),
 		"file_age_threshold": fileAgeThreshold.FormatLog(),
-	}).Info("Starting evaluation of paths list")
+	}
+	if appConfig.MinFileSize != nil {
+		searchFields["min_file_size"] = *appConfig.MinFileSize
+	}
+	if appConfig.MaxFileSize != nil {
+		searchFields["max_file_size"] = *appConfig.MaxFileSize
+	}
+	log.WithFields(searchFields).Info("Starting evaluation of paths list")
 
 	// Used as a global counter/bucket for presentation/logging purposes
 	var appResults paths.ProcessingResults

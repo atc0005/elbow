@@ -91,6 +91,15 @@ func MergeConfig(destination *Config, source Config) error {
 		*destination.FileAge = *source.FileAge
 	}
 
+	// An absent bound must leave the previous source's limit in place,
+	// whereas an explicit zero must override it.
+	if source.MinFileSize != nil {
+		destination.MinFileSize = source.MinFileSize
+	}
+	if source.MaxFileSize != nil {
+		destination.MaxFileSize = source.MaxFileSize
+	}
+
 	if source.NumFilesToKeep != nil {
 		*destination.NumFilesToKeep = *source.NumFilesToKeep
 	}

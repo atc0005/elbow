@@ -25,6 +25,10 @@ file_extensions = [
 
 file_age = 1
 
+# Optional, inclusive limits in bytes. Omit either for no bound.
+# min_file_size = 0
+# max_file_size = 9999
+
 files_to_keep = 2
 
 keep_oldest = false

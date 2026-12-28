@@ -77,6 +77,7 @@ would otherwise completely clog a filesystem.
 - Match on specified file patterns
 - Flat (single-level) or recursive search
 - Process one or many paths
+- Optional inclusive minimum/maximum file size in bytes
 - Age-based threshold for matches (e.g., match files X days old or older)
 - Keep a specified number of older or newer matches
 - Limit search to specified list of file extensions
@@ -236,6 +237,8 @@ Aside from the built-in `-h`, short flag names are currently not supported.
 | `recurse`        | No       | `false`        | No     | `true`, `false`                                                                                         | Perform recursive search into subdirectories.                                                                                                                  |
 | `keep-old`       | No       | `false`        | No     | `true`, `false`                                                                                         | Keep oldest files instead of newer.                                                                                                                            |
 | `age`            | No       | `0`            | No     | `0+`                                                                                                    | Limit search to files that are the specified number of days old or older.                                                                                      |
+| `min-file-size`  | No       | *unbounded*    | No     | `0+`                                                                                                    | Match regular files of at least this many bytes (inclusive).                                                                                                   |
+| `max-file-size`  | No       | *unbounded*    | No     | `0+`                                                                                                    | Match regular files of at most this many bytes (inclusive).                                                                                                    |
 | `remove`         | Maybe    | `false`        | No     | `true`, `false`                                                                                         | Remove matched files. The default behavior is to only note what matching files *would* be removed.                                                             |
 | `ignore-errors`  | No       | `false`        | No     | `true`, `false`                                                                                         | Ignore errors encountered during file removal.                                                                                                                 |
 | `log-format`     | No       | `text`         | No     | `text`, `json`                                                                                          | Log formatter used by logging package.                                                                                                                         |
@@ -244,6 +247,12 @@ Aside from the built-in `-h`, short flag names are currently not supported.
 | `log-level`      | No       | `info`         | No     | `emergency`, `alert`, `critical`, `panic`, `fatal`, `error`, `warn`, `info`, `notice`, `debug`, `trace` | Maximum log level at which messages will be logged. Log messages below this threshold will be discarded.                                                       |
 | `use-syslog`     | No       | `false`        | No     | `true`, `false`                                                                                         | Log messages to syslog in addition to other ouputs. Not supported on Windows.                                                                                  |
 | `config-file`    | No       | *empty string* | No     | *valid path to config file*                                                                             | Full path to optional TOML-formatted configuration file. See `config.example.toml` for a starter template.                                                     |
+
+For example, to preview JPGs strictly smaller than 10,000 bytes without removing
+anything, run `elbow --paths ./capture --extensions jpg --max-file-size 9999`.
+Use `--max-file-size 0` to match only empty regular files. Either bound may
+be omitted. With a bound set, links and other non-regular entries do not
+match; directories are still traversed with `--recurse`.
 
 ### Environment Variables
 
@@ -260,6 +269,8 @@ Arguments](#command-line-arguments) table for more information.
 | `extensions`     | `ELBOW_EXTENSIONS`        | *Comma-separated, no spaces* | `ELBOW_EXTENSIONS=".war,.tmp"`                                                      |
 | `recurse`        | `ELBOW_RECURSE`           |                              | `ELBOW_RECURSE="true"`                                                              |
 | `keep-old`       | `ELBOW_KEEP_OLD`          |                              | `ELBOW_KEEP_OLD="true"`                                                             |
+| `min-file-size`  | `ELBOW_MIN_FILE_SIZE`     | *bytes*                      | `ELBOW_MIN_FILE_SIZE=0`                                                             |
+| `max-file-size`  | `ELBOW_MAX_FILE_SIZE`     | *bytes*                      | `ELBOW_MAX_FILE_SIZE=9999`                                                          |
 | `age`            | `ELBOW_FILE_AGE`          |                              | `ELBOW_FILE_AGE=120`                                                                |
 | `remove`         | `ELBOW_REMOVE`            |                              | `ELBOW_REMOVE="false"`                                                              |
 | `ignore-errors`  | `ELBOW_IGNORE_ERRORS`     |                              | `ELBOW_IGNORE_ERRORS="true"`                                                        |
@@ -282,6 +293,8 @@ settings.
 | ---------------- | ------------------------ | -------------- | ------------------------------------------------------------------------ |
 | `pattern`        | `pattern`                | `filehandling` |                                                                          |
 | `extensions`     | `file_extensions`        | `filehandling` |                                                                          |
+| `min-file-size`  | `min_file_size`          | `filehandling` | Inclusive bytes; omit for no lower bound.                                |
+| `max-file-size`  | `max_file_size`          | `filehandling` | Inclusive bytes; omit for no upper bound.                                |
 | `age`            | `file_age`               | `filehandling` |                                                                          |
 | `keep`           | `files_to_keep`          | `filehandling` |                                                                          |
 | `keep-old`       | `keep_oldest`            | `filehandling` |                                                                          |
@@ -414,13 +427,17 @@ Elbow prunes content matching specific patterns, either in a single directory or
 ELBOW x.y.z
 https://github.com/atc0005/elbow
 
-Usage: elbow [--pattern PATTERN] [--extensions EXTENSIONS] [--age AGE] [--keep KEEP] [--keep-old] [--remove] [--ignore-errors] [--log-level LOG-LEVEL] [--log-format LOG-FORMAT] [--log-file LOG-FILE] [--console-output CONSOLE-OUTPUT] [--use-syslog] [--paths PATHS] [--recurse] [--config-file CONFIG-FILE]
+Usage: elbow [--pattern PATTERN] [--extensions EXTENSIONS] [--age AGE] [--min-file-size MIN-FILE-SIZE] [--max-file-size MAX-FILE-SIZE] [--keep KEEP] [--keep-old] [--remove] [--ignore-errors] [--log-level LOG-LEVEL] [--log-format LOG-FORMAT] [--log-file LOG-FILE] [--console-output CONSOLE-OUTPUT] [--use-syslog] [--paths PATHS] [--recurse] [--config-file CONFIG-FILE]
 
 Options:
   --pattern PATTERN      Substring pattern to compare filenames against. Wildcards are not supported.
   --extensions EXTENSIONS
                          Limit search to specified file extensions. Specify as space separated list to match multiple required extensions. Comparisons are performed case-insensitively.
   --age AGE              Limit search to files that are the specified number of days old or older.
+  --min-file-size MIN-FILE-SIZE
+                         Match regular files at least this many bytes in size (inclusive).
+  --max-file-size MAX-FILE-SIZE
+                         Match regular files at most this many bytes in size (inclusive).
   --keep KEEP            Keep specified number of matching files per provided path. [default: -1]
   --keep-old             Keep oldest files instead of newer per provided path.
   --remove               Remove matched files per provided path.

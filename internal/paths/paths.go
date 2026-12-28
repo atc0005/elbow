@@ -235,6 +235,10 @@ func ProcessPath(config *config.Config, path string) (matches.FileMatches, error
 					return nil
 				}
 
+				if !matches.HasMatchingSize(info, config) {
+					return nil
+				}
+
 				// If we made it to this point, then we must assume that the file
 				// has met all criteria to be removed by this application.
 				fileMatch := matches.FileMatch{FileInfo: info, Path: path}
@@ -299,6 +303,10 @@ func ProcessPath(config *config.Config, path string) (matches.FileMatches, error
 
 			// ignore non-matching modification age
 			if !matches.HasMatchingAge(fileInfo, config) {
+				continue
+			}
+
+			if !matches.HasMatchingSize(fileInfo, config) {
 				continue
 			}
 
