@@ -97,4 +97,10 @@ const (
 
 	// ConsoleOutputStderr represents os.Stderr
 	ConsoleOutputStderr string = "stderr"
+
+	// ConsoleOutputTeeStdout keeps stdout enabled when logging to a file.
+	ConsoleOutputTeeStdout string = "tee-stdout"
+
+	// ConsoleOutputTeeStderr keeps stderr enabled when logging to a file.
+	ConsoleOutputTeeStderr string = "tee-stderr"
 )

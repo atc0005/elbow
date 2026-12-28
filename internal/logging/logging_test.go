@@ -17,8 +17,10 @@
 package logging
 
 import (
-	// "io"
+	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/sirupsen/logrus"
@@ -214,24 +216,77 @@ func TestSetLoggerConsoleOutputShouldSucceed(t *testing.T) {
 
 	type test struct {
 		consoleOutput string
-		result        error
+		want          *os.File
 	}
 
 	logger := logrus.New()
 
 	// TODO: Evaluate replacing bare strings with constants (see constants.go)
 	tests := []test{
-		{consoleOutput: ConsoleOutputStdout, result: nil},
-		{consoleOutput: ConsoleOutputStderr, result: nil},
+		{consoleOutput: ConsoleOutputStdout, want: os.Stdout},
+		{consoleOutput: ConsoleOutputStderr, want: os.Stderr},
+		{consoleOutput: ConsoleOutputTeeStdout, want: os.Stdout},
+		{consoleOutput: ConsoleOutputTeeStderr, want: os.Stderr},
 	}
 
 	for _, give := range tests {
-		got := SetLoggerConsoleOutput(logger, give.consoleOutput)
-		if got != give.result {
-			t.Error("Expected", give.result, "Got", got)
+		if err := SetLoggerConsoleOutput(logger, give.consoleOutput); err != nil {
+			t.Errorf("%s: %v", give.consoleOutput, err)
+		} else if logger.Out != give.want {
+			t.Errorf("%s: wrong console stream", give.consoleOutput)
 		}
 	}
 
+}
+
+func TestSetLoggerLogFile(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		keepConsole bool
+	}{
+		{"file only", false},
+		{"file and console", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var console bytes.Buffer
+			logger := logrus.New()
+			logger.SetOutput(&console)
+			path := filepath.Join(t.TempDir(), "elbow.log")
+			file, err := SetLoggerLogFile(logger, path, tc.keepConsole)
+			if err != nil {
+				t.Fatal(err)
+			}
+			logger.Info("test entry")
+			if err := file.Close(); err != nil {
+				t.Fatal(err)
+			}
+			logged, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if bytes.Count(logged, []byte("test entry")) != 1 {
+				t.Fatalf("unexpected log file contents: %q", logged)
+			}
+			if tc.keepConsole && !bytes.Equal(logged, console.Bytes()) {
+				t.Fatalf("console %q differs from file %q", console.Bytes(), logged)
+			}
+			if !tc.keepConsole && console.Len() != 0 {
+				t.Fatalf("unexpected console output: %q", console.Bytes())
+			}
+		})
+	}
+}
+
+func TestSetLoggerLogFilePreservesConsole(t *testing.T) {
+	var console bytes.Buffer
+	logger := logrus.New()
+	logger.SetOutput(&console)
+	if file, err := SetLoggerLogFile(logger, "  ", true); err != nil || file != nil || logger.Out != &console {
+		t.Fatal("blank file path should leave console output unchanged")
+	}
+	if file, err := SetLoggerLogFile(logger, t.TempDir(), true); err == nil || file != nil || logger.Out != &console {
+		t.Fatal("opening a directory as a log file should fail and leave console output unchanged")
+	}
 }
 
 func TestEnableSyslogLogging(t *testing.T) {

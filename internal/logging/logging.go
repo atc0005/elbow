@@ -21,6 +21,7 @@ package logging
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -122,9 +123,9 @@ func SetLoggerFormatter(logger *logrus.Logger, format string) error {
 func SetLoggerConsoleOutput(logger *logrus.Logger, consoleOutput string) error {
 
 	switch consoleOutput {
-	case ConsoleOutputStdout:
+	case ConsoleOutputStdout, ConsoleOutputTeeStdout:
 		logger.SetOutput(os.Stdout)
-	case ConsoleOutputStderr:
+	case ConsoleOutputStderr, ConsoleOutputTeeStderr:
 		logger.SetOutput(os.Stderr)
 	default:
 		return fmt.Errorf("invalid option provided: %v", consoleOutput)
@@ -134,17 +135,14 @@ func SetLoggerConsoleOutput(logger *logrus.Logger, consoleOutput string) error {
 
 }
 
-// SetLoggerLogFile configures a log file as the destination for all log
-// messages. NOTE: If successfully set, console output is muted.
-func SetLoggerLogFile(logger *logrus.Logger, logFilePath string) (*os.File, error) {
+// SetLoggerLogFile opens a log file for appending. If keepConsole is true,
+// log entries also go to the previously configured console stream.
+func SetLoggerLogFile(logger *logrus.Logger, logFilePath string, keepConsole bool) (*os.File, error) {
 
 	var file *os.File
 	var err error
 
 	if strings.TrimSpace(logFilePath) != "" {
-		// If this is set, do not log to console unless writing to log file fails
-		// FIXME: How do we defer the file close without killing the file handle?
-		// https://github.com/sirupsen/logrus/blob/de736cf91b921d56253b4010270681d33fdf7cb5/logger.go#L332
 		file, err = os.OpenFile(
 			filepath.Clean(logFilePath),
 			os.O_CREATE|os.O_WRONLY|os.O_APPEND,
@@ -154,9 +152,12 @@ func SetLoggerLogFile(logger *logrus.Logger, logFilePath string) (*os.File, erro
 			return nil, fmt.Errorf("failed to log to %s, will leave configuration as is",
 				logFilePath)
 		}
-		// The `file` handle is what we'll use to close the file handle from main()
-		// https://kgrz.io/reading-files-in-go-an-overview.html
-		logger.SetOutput(file)
+		if keepConsole {
+			// Write the file first so a broken console pipe cannot skip it.
+			logger.SetOutput(io.MultiWriter(file, logger.Out))
+		} else {
+			logger.SetOutput(file)
+		}
 	}
 
 	return file, nil

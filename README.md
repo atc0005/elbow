@@ -83,7 +83,7 @@ would otherwise completely clog a filesystem.
 - Toggle file removal (read-only by default)
 - Extensive, leveled-logging
   - (Optional) Syslog logging (not supported on Windows)
-  - (Optional) Logging to a file (if enabled, mutes console output)
+  - (Optional) Logging to a file, with or without console output
   - Text or JSON log formats
 - (Optional) Ignore errors encountered when removing files
 
@@ -239,11 +239,15 @@ Aside from the built-in `-h`, short flag names are currently not supported.
 | `remove`         | Maybe    | `false`        | No     | `true`, `false`                                                                                         | Remove matched files. The default behavior is to only note what matching files *would* be removed.                                                             |
 | `ignore-errors`  | No       | `false`        | No     | `true`, `false`                                                                                         | Ignore errors encountered during file removal.                                                                                                                 |
 | `log-format`     | No       | `text`         | No     | `text`, `json`                                                                                          | Log formatter used by logging package.                                                                                                                         |
-| `log-file`       | No       | *empty string* | No     | *writable directory path*                                                                               | Optional log file used to hold logged messages. If set, log messages are not displayed on the console.                                                         |
-| `console-output` | No       | `stdout`       | No     | `stdout`, `stderr`                                                                                      | Specify how log messages are logged to the console.                                                                                                            |
+| `log-file`       | No       | *empty string* | No     | *writable file path*                                                                                    | Append logs to a file. This mutes the console unless tee-stdout or tee-stderr is selected.                                                                     |
+| `console-output` | No       | `stdout`       | No     | `stdout`, `stderr`, `tee-stdout`, `tee-stderr`                                                          | Select stdout or stderr. Use tee-stdout or tee-stderr to also display logs sent to a file.                                                                     |
 | `log-level`      | No       | `info`         | No     | `emergency`, `alert`, `critical`, `panic`, `fatal`, `error`, `warn`, `info`, `notice`, `debug`, `trace` | Maximum log level at which messages will be logged. Log messages below this threshold will be discarded.                                                       |
 | `use-syslog`     | No       | `false`        | No     | `true`, `false`                                                                                         | Log messages to syslog in addition to other ouputs. Not supported on Windows.                                                                                  |
 | `config-file`    | No       | *empty string* | No     | *valid path to config file*                                                                             | Full path to optional TOML-formatted configuration file. See `config.example.toml` for a starter template.                                                     |
+
+To append logs to a file and also display them on standard error, use
+`--log-file elbow.log --console-output tee-stderr`. Without a log file,
+`tee-stdout` and `tee-stderr` behave like `stdout` and `stderr`, respectively.
 
 ### Environment Variables
 
@@ -429,9 +433,9 @@ Options:
                          Maximum log level at which messages will be logged. Log messages below this threshold will be discarded. [default: info]
   --log-format LOG-FORMAT
                          Log formatter used by logging package. [default: text]
-  --log-file LOG-FILE    Optional log file used to hold logged messages. If set, log messages are not displayed on the console.
+  --log-file LOG-FILE    Append logs to a file. This mutes the console unless tee-stdout or tee-stderr is selected.
   --console-output CONSOLE-OUTPUT
-                         Specify how log messages are logged to the console. [default: stdout]
+                         Select stdout or stderr. Use tee-stdout or tee-stderr to also display logs sent to a file. [default: stdout]
   --use-syslog           Log messages to syslog in addition to other outputs. Not supported on Windows.
   --paths PATHS          List of comma or space-separated paths to process.
   --recurse              Perform recursive search into subdirectories per provided path.
