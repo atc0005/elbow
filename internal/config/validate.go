@@ -117,8 +117,10 @@ func (c Config) Validate() error {
 	case c.ConsoleOutput == nil:
 		return fmt.Errorf("field ConsoleOutput not configured")
 	// TODO: Evaluate replacing bare strings with constants (see constants.go)
-	case *c.ConsoleOutput == logging.ConsoleOutputStdout:
-	case *c.ConsoleOutput == logging.ConsoleOutputStderr:
+	case *c.ConsoleOutput == logging.ConsoleOutputStdout,
+		*c.ConsoleOutput == logging.ConsoleOutputStderr,
+		*c.ConsoleOutput == logging.ConsoleOutputTeeStdout,
+		*c.ConsoleOutput == logging.ConsoleOutputTeeStderr:
 	default:
 		return fmt.Errorf("invalid option %q provided for console output destination", *c.ConsoleOutput)
 	}

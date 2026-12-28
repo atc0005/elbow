@@ -52,9 +52,10 @@ log_level = "info"
 
 log_format = "text"
 
-# If set, all output to the console will be muted and sent here instead
+# A log file mutes console output by default.
 log_file_path = "/tmp/test.txt"
 
+# Use "tee-stdout" or "tee-stderr" to log to both the file and the console.
 console_output = "stdout"
 
 use_syslog = true

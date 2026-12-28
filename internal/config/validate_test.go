@@ -458,7 +458,10 @@ func TestValidate(t *testing.T) {
 	t.Run("ConsoleOutput set to valid values", func(t *testing.T) {
 
 		tmpConsoleOutput := *c.ConsoleOutput
-		tests := []string{logging.ConsoleOutputStdout, logging.ConsoleOutputStderr}
+		tests := []string{
+			logging.ConsoleOutputStdout, logging.ConsoleOutputStderr,
+			logging.ConsoleOutputTeeStdout, logging.ConsoleOutputTeeStderr,
+		}
 		for _, v := range tests {
 			*c.ConsoleOutput = v
 			if err := c.Validate(); err == nil {

@@ -78,7 +78,8 @@ func (c *Config) SetLoggerConfig() error {
 		},
 	})
 
-	if err = logging.SetLoggerConsoleOutput(c.logger, c.GetConsoleOutput()); err != nil {
+	consoleOutput := c.GetConsoleOutput()
+	if err = logging.SetLoggerConsoleOutput(c.logger, consoleOutput); err != nil {
 		return err
 	}
 
@@ -94,7 +95,8 @@ func (c *Config) SetLoggerConfig() error {
 	// complaining about the use of an else block; we now have `err` declared
 	// at function scope instead of per block scope in order to directly
 	// assign to struct field.
-	c.logFileHandle, err = logging.SetLoggerLogFile(c.logger, c.GetLogFilePath())
+	keepConsole := consoleOutput == logging.ConsoleOutputTeeStdout || consoleOutput == logging.ConsoleOutputTeeStderr
+	c.logFileHandle, err = logging.SetLoggerLogFile(c.logger, c.GetLogFilePath(), keepConsole)
 	if err != nil {
 
 		// Need to collect the error for display later
