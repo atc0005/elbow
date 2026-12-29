@@ -141,6 +141,10 @@ func MergeConfig(destination *Config, source Config) error {
 		*destination.UseSyslog = *source.UseSyslog
 	}
 
+	if source.Progress != nil {
+		*destination.Progress = *source.Progress
+	}
+
 	logging.Buffer.Add(logging.LogRecord{
 		Level:   logrus.DebugLevel,
 		Message: "MergeConfig ending",

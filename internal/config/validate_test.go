@@ -551,6 +551,15 @@ func TestValidate(t *testing.T) {
 		}
 	})
 
+	t.Run("Progress set to nil", func(t *testing.T) {
+		tmpProgress := c.Progress
+		c.Progress = nil
+		if err := c.Validate(); err == nil {
+			t.Error("Config passed, but should have failed on nil Progress")
+		}
+		c.Progress = tmpProgress
+	})
+
 	t.Run("UseSyslog set to nil", func(t *testing.T) {
 		tmpUseSyslog := c.UseSyslog
 		c.UseSyslog = nil

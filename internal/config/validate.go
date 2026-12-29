@@ -146,6 +146,11 @@ func (c Config) Validate() error {
 		return fmt.Errorf("field UseSyslog not configured")
 	}
 
+	// Progress is optional, but should still be initialized
+	if c.Progress == nil {
+		return fmt.Errorf("field Progress not configured")
+	}
+
 	// Make sure that a valid logger has been created
 	if c.logger == nil {
 		return fmt.Errorf("field logger not configured")

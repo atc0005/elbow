@@ -123,7 +123,8 @@ func TestLoadConfigFileBaseline(t *testing.T) {
 		log_file_path = "/tmp/log.json"
 
 		console_output = "stdout"
-		use_syslog = false`)
+		use_syslog = false
+		progress = false`)
 
 	// Construct a mostly empty config struct to load our config settings into.
 	// We only define values for settings that we have no intention of using

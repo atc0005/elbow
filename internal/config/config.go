@@ -72,6 +72,7 @@ type Logging struct {
 	LogFilePath   *string `toml:"log_file_path" arg:"--log-file,env:ELBOW_LOG_FILE" help:"Optional log file used to hold logged messages. If set, log messages are not displayed on the console."`
 	ConsoleOutput *string `toml:"console_output" arg:"--console-output,env:ELBOW_CONSOLE_OUTPUT" help:"Specify how log messages are logged to the console."`
 	UseSyslog     *bool   `toml:"use_syslog" arg:"--use-syslog,env:ELBOW_USE_SYSLOG" help:"Log messages to syslog in addition to other outputs. Not supported on Windows."`
+	Progress      *bool   `toml:"progress" arg:"--progress,env:ELBOW_PROGRESS" help:"Show a progress bar for file removal on an interactive text console."`
 }
 
 // Config represents a collection of configuration settings for this
@@ -126,6 +127,7 @@ func NewDefaultConfig() Config {
 	defaultLogFilePath := c.GetLogFilePath()
 	defaultConsoleOutput := c.GetConsoleOutput()
 	defaultUseSyslog := c.GetUseSyslog()
+	defaultProgress := c.GetProgress()
 	defaultConfigFile := c.GetConfigFile()
 
 	defaultConfig := Config{
@@ -150,6 +152,7 @@ func NewDefaultConfig() Config {
 			LogFilePath:   &defaultLogFilePath,
 			ConsoleOutput: &defaultConsoleOutput,
 			UseSyslog:     &defaultUseSyslog,
+			Progress:      &defaultProgress,
 		},
 		Search: Search{
 			//Paths: ,
@@ -454,7 +457,7 @@ func (c Config) Version() string {
 // formatting if using the TextFormatter logrus formatter.
 func (c *Config) String() string {
 
-	return fmt.Sprintf("AppName=%q, AppDescription=%q, AppVersion=%q, AppURL=%q, FilePattern=%q, FileExtensions=%q, Paths=%v, RecursiveSearch=%t, FileAge=%d, NumFilesToKeep=%d, KeepOldest=%t, Remove=%t, IgnoreErrors=%t, LogFormat=%q, LogFilePath=%q, ConfigFile=%q, ConsoleOutput=%q, LogLevel=%q, UseSyslog=%t, logger=%v, flagParser=%v,  logFileHandle=%v",
+	return fmt.Sprintf("AppName=%q, AppDescription=%q, AppVersion=%q, AppURL=%q, FilePattern=%q, FileExtensions=%q, Paths=%v, RecursiveSearch=%t, FileAge=%d, NumFilesToKeep=%d, KeepOldest=%t, Remove=%t, IgnoreErrors=%t, LogFormat=%q, LogFilePath=%q, ConfigFile=%q, ConsoleOutput=%q, LogLevel=%q, UseSyslog=%t, Progress=%t, logger=%v, flagParser=%v,  logFileHandle=%v",
 
 		c.GetAppName(),
 		c.GetAppDescription(),
@@ -475,6 +478,7 @@ func (c *Config) String() string {
 		c.GetConsoleOutput(),
 		c.GetLogLevel(),
 		c.GetUseSyslog(),
+		c.GetProgress(),
 		c.GetLogger(),
 		c.GetFlagParser(),
 		c.GetLogFileHandle(),

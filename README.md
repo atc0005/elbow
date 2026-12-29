@@ -243,7 +243,21 @@ Aside from the built-in `-h`, short flag names are currently not supported.
 | `console-output` | No       | `stdout`       | No     | `stdout`, `stderr`                                                                                      | Specify how log messages are logged to the console.                                                                                                            |
 | `log-level`      | No       | `info`         | No     | `emergency`, `alert`, `critical`, `panic`, `fatal`, `error`, `warn`, `info`, `notice`, `debug`, `trace` | Maximum log level at which messages will be logged. Log messages below this threshold will be discarded.                                                       |
 | `use-syslog`     | No       | `false`        | No     | `true`, `false`                                                                                         | Log messages to syslog in addition to other ouputs. Not supported on Windows.                                                                                  |
+| `progress`       | No       | `false`        | No     | `true`, `false`                                                                                         | Show a progress bar for file removal on an interactive text console.                                                                                           |
 | `config-file`    | No       | *empty string* | No     | *valid path to config file*                                                                             | Full path to optional TOML-formatted configuration file. See `config.example.toml` for a starter template.                                                     |
+
+Add `--progress` to a command that already uses `--remove` to see a progress
+bar for each path. The total excludes files retained by `--keep`. Each attempt
+counts, including failures. If an error stops removal early, the bar shows
+the last attempt. The final summary lists successes and failures separately.
+
+```text
+Removal attempts [##########----------] 5/10
+```
+
+The bar uses the terminal selected by `--console-output`. It stays hidden
+during dry runs, with JSON or file logging, with debug or trace logging, and
+when output is redirected or the terminal is too narrow.
 
 ### Environment Variables
 
@@ -268,6 +282,7 @@ Arguments](#command-line-arguments) table for more information.
 | `console-output` | `ELBOW_CONSOLE_OUTPUT`    |                              | `ELBOW_CONSOLE_OUTPUT="stdout"`                                                     |
 | `log-level`      | `ELBOW_LOG_LEVEL`         |                              | `ELBOW_LOG_LEVEL="debug"`                                                           |
 | `use-syslog`     | `ELBOW_USE_SYSLOG`        |                              | `ELBOW_USE_SYSLOG="true"`                                                           |
+| `progress`       | `ELBOW_PROGRESS`          |                              | `ELBOW_PROGRESS="true"`                                                             |
 | `config-file`    | `ELBOW_CONFIG_FILE`       |                              | `ELBOW_CONFIG_FILE="/usr/local/elbow/config.toml"`                                  |
 
 ### Configuration File
@@ -294,6 +309,7 @@ settings.
 | `log-file`       | `log_file_path`          | `logging`      |                                                                          |
 | `console-output` | `console_output`         | `logging`      |                                                                          |
 | `use-syslog`     | `use_syslog`             | `logging`      |                                                                          |
+| `progress`       | `progress`               | `logging`      |                                                                          |
 
 See the [`config.example.toml`](config.example.toml) file for an example of
 how to use these settings.
@@ -414,7 +430,7 @@ Elbow prunes content matching specific patterns, either in a single directory or
 ELBOW x.y.z
 https://github.com/atc0005/elbow
 
-Usage: elbow [--pattern PATTERN] [--extensions EXTENSIONS] [--age AGE] [--keep KEEP] [--keep-old] [--remove] [--ignore-errors] [--log-level LOG-LEVEL] [--log-format LOG-FORMAT] [--log-file LOG-FILE] [--console-output CONSOLE-OUTPUT] [--use-syslog] [--paths PATHS] [--recurse] [--config-file CONFIG-FILE]
+Usage: elbow [--pattern PATTERN] [--extensions EXTENSIONS] [--age AGE] [--keep KEEP] [--keep-old] [--remove] [--ignore-errors] [--log-level LOG-LEVEL] [--log-format LOG-FORMAT] [--log-file LOG-FILE] [--console-output CONSOLE-OUTPUT] [--use-syslog] [--progress] [--paths PATHS] [--recurse] [--config-file CONFIG-FILE]
 
 Options:
   --pattern PATTERN      Substring pattern to compare filenames against. Wildcards are not supported.
@@ -433,6 +449,7 @@ Options:
   --console-output CONSOLE-OUTPUT
                          Specify how log messages are logged to the console. [default: stdout]
   --use-syslog           Log messages to syslog in addition to other outputs. Not supported on Windows.
+  --progress             Show a progress bar for file removal on an interactive text console.
   --paths PATHS          List of comma or space-separated paths to process.
   --recurse              Perform recursive search into subdirectories per provided path.
   --config-file CONFIG-FILE
