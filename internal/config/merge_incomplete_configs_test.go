@@ -134,6 +134,7 @@ func TestMergeConfigUsingIncompleteConfigObjects(t *testing.T) {
 	expectedRecursiveSearchAfterFileMerge := true
 	expectedLogLevelAfterFileMerge := logging.LogLevelNotice
 	expectedLogFormatAfterFileMerge := logging.LogFormatText
+	expectedProgressAfterFileMerge := false
 	expectedUseSyslogAfterFileMerge := true
 
 	expectedKeepOldestAfterFileMerge := baseConfig.GetKeepOldest()
@@ -164,6 +165,7 @@ func TestMergeConfigUsingIncompleteConfigObjects(t *testing.T) {
 			LogFilePath:   &expectedLogFilePathAfterFileMerge,
 			ConsoleOutput: &expectedConsoleOutputAfterFileMerge,
 			UseSyslog:     &expectedUseSyslogAfterFileMerge,
+			Progress:      &expectedProgressAfterFileMerge,
 		},
 		Search: Search{
 			//Paths: ,
@@ -287,6 +289,7 @@ func TestMergeConfigUsingIncompleteConfigObjects(t *testing.T) {
 
 	expectedRecursiveSearchAfterEnvVarsMerge := baseConfig.GetRecursiveSearch()
 	expectedLogLevelAfterEnvVarsMerge := baseConfig.GetLogLevel()
+	expectedProgressAfterEnvVarsMerge := baseConfig.GetProgress()
 	expectedUseSyslogAfterEnvVarsMerge := baseConfig.GetUseSyslog()
 	expectedIgnoreErrorsAfterEnvVarsMerge := baseConfig.GetIgnoreErrors()
 	expectedConsoleOutputAfterEnvVarsMerge := baseConfig.GetConsoleOutput()
@@ -313,6 +316,7 @@ func TestMergeConfigUsingIncompleteConfigObjects(t *testing.T) {
 			LogFilePath:   &expectedLogFilePathAfterEnvVarsMerge,
 			ConsoleOutput: &expectedConsoleOutputAfterEnvVarsMerge,
 			UseSyslog:     &expectedUseSyslogAfterEnvVarsMerge,
+			Progress:      &expectedProgressAfterEnvVarsMerge,
 		},
 		Search: Search{
 			RecursiveSearch: &expectedRecursiveSearchAfterEnvVarsMerge,
@@ -406,6 +410,7 @@ func TestMergeConfigUsingIncompleteConfigObjects(t *testing.T) {
 	expectedKeepOldestAfterFlagsMerge := baseConfig.GetKeepOldest()
 	expectedLogFilePathAfterFlagsMerge := baseConfig.GetLogFilePath()
 	expectedRecursiveSearchAfterFlagsMerge := baseConfig.GetRecursiveSearch()
+	expectedProgressAfterFlagsMerge := baseConfig.GetProgress()
 	expectedUseSyslogAfterFlagsMerge := baseConfig.GetUseSyslog()
 	expectedIgnoreErrorsAfterFlagsMerge := baseConfig.GetIgnoreErrors()
 	expectedConfigFileAfterFlagsMerge := baseConfig.GetConfigFile()
@@ -446,6 +451,7 @@ func TestMergeConfigUsingIncompleteConfigObjects(t *testing.T) {
 			LogFilePath:   &expectedLogFilePathAfterFlagsMerge,
 			ConsoleOutput: &expectedConsoleOutputAfterFlagsMerge,
 			UseSyslog:     &expectedUseSyslogAfterFlagsMerge,
+			Progress:      &expectedProgressAfterFlagsMerge,
 		},
 		Search: Search{
 			RecursiveSearch: &expectedRecursiveSearchAfterFlagsMerge,

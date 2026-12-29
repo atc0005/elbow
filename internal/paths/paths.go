@@ -86,18 +86,22 @@ func CleanPath(files matches.FileMatches, config *config.Config) (PathPruningRes
 		}).Debug("Matching file")
 	}
 
-	var removalResults PathPruningResults
-
 	if !config.GetRemove() {
 
 		log.Info("File removal not enabled, not removing files")
 
-		// Nothing to show for this yet, but since the initial state reflects
-		// that we can return it as-is
-		return removalResults, nil
+		return PathPruningResults{}, nil
 	}
 
-	for _, file := range files {
+	progress := newRemovalProgress(config, len(files))
+	return removeFiles(files, config, progress), nil
+}
+
+func removeFiles(files matches.FileMatches, config *config.Config, progress *removalProgress) PathPruningResults {
+	var removalResults PathPruningResults
+	log := config.GetLogger()
+
+	for i, file := range files {
 
 		log.WithFields(logrus.Fields{
 			"removal_enabled": config.GetRemove(),
@@ -110,6 +114,7 @@ func CleanPath(files matches.FileMatches, config *config.Config) (PathPruningRes
 		// the current working directory may not be the same directory
 		// where the file is located
 		err := os.Remove(file.Path)
+		progress.update(i+1, err != nil)
 		if err != nil {
 			log.WithFields(logrus.Fields{
 
@@ -135,8 +140,7 @@ func CleanPath(files matches.FileMatches, config *config.Config) (PathPruningRes
 		removalResults.SuccessfulRemovals = append(removalResults.SuccessfulRemovals, file)
 	}
 
-	return removalResults, nil
-
+	return removalResults
 }
 
 // PathExists confirms that the specified path exists

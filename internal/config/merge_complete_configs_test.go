@@ -112,7 +112,8 @@ func TestMergeConfigUsingCompleteConfigObjects(t *testing.T) {
 		log_format = "json"
 		log_file_path = "/var/log/elbow.log"
 		console_output = "stderr"
-		use_syslog = true`)
+		use_syslog = true
+		progress = true`)
 
 	// Use our default in-memory config file settings
 	r := bytes.NewReader(defaultConfigFile)
@@ -210,6 +211,7 @@ func TestMergeConfigUsingCompleteConfigObjects(t *testing.T) {
 		{"ELBOW_LOG_FILE", "/var/log/elbow/env.log"},
 		{"ELBOW_CONSOLE_OUTPUT", logging.ConsoleOutputStdout},
 		{"ELBOW_USE_SYSLOG", "false"},
+		{"ELBOW_PROGRESS", "false"},
 		{"ELBOW_CONFIG_FILE", "/tmp/config.toml"},
 		{"ELBOW_PATHS", "/tmp/elbow/path3"},
 		{"ELBOW_EXTENSIONS", ".docx,.pptx"},
@@ -323,6 +325,7 @@ func TestMergeConfigUsingCompleteConfigObjects(t *testing.T) {
 		"--keep-old",
 		"--log-level", logging.LogLevelInfo,
 		"--use-syslog",
+		"--progress",
 		"--log-format", logging.LogFormatJSON,
 		"--console-output", logging.ConsoleOutputStderr,
 		"--log-file", "/var/log/elbow/flags.log",

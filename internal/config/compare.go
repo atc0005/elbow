@@ -214,6 +214,14 @@ func CompareConfig(got Config, wanted Config, t *testing.T) {
 			*got.UseSyslog, *wanted.UseSyslog)
 	}
 
+	if *got.Progress != *wanted.Progress {
+		t.Errorf("Progress: got (%v) does not equal wanted (%v)",
+			*got.Progress, *wanted.Progress)
+	} else {
+		t.Logf("Progress: got (%v) == wanted (%v)",
+			*got.Progress, *wanted.Progress)
+	}
+
 	if *got.ConfigFile != *wanted.ConfigFile {
 		t.Errorf("ConfigFile: got (%v) does not equal wanted (%v)",
 			*got.ConfigFile, *wanted.ConfigFile)

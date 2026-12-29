@@ -193,6 +193,14 @@ func (c *Config) GetUseSyslog() bool {
 	return *c.UseSyslog
 }
 
+// GetProgress reports whether the user requested a removal progress bar.
+func (c *Config) GetProgress() bool {
+	if c == nil || c.Progress == nil {
+		return false
+	}
+	return *c.Progress
+}
+
 // GetConfigFile returns the ConfigFile field if it's non-nil, zero value
 // otherwise.
 func (c *Config) GetConfigFile() string {

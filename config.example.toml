@@ -58,3 +58,6 @@ log_file_path = "/tmp/test.txt"
 console_output = "stdout"
 
 use_syslog = true
+
+# Show removal progress on an interactive text console without a log file.
+progress = false
